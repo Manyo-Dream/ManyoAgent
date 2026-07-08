@@ -1,0 +1,17 @@
+name: ManyoAgent
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: manyoagent-postgres
+    environment:
+      POSTGRES_USER: manyoagent
+      POSTGRES_PASSWORD: manyoagent
+      POSTGRES_DB: manyoagent
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  pgdata:

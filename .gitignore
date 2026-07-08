@@ -1,0 +1,36 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+manyoagent
+
+# Build output
+/bin/
+/build/
+
+# Dependency directories
+vendor/
+
+# IDE & editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+config/config.yaml
+
+# Reserved Windows filenames
+nul
+
+# Test
+*.out
+coverage.html
