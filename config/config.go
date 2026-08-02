@@ -45,6 +45,9 @@ type Database struct {
 type ReactConfig struct {
 	MaxIterations    int
 	MaxSubAgentTurns int
+	// MaxAgentDepth limits how many sub-agent layers can nest below the root
+	// agent. Zero means the default (3).
+	MaxAgentDepth int
 }
 
 // AgentConfig defines a single agent's configuration.

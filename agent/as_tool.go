@@ -10,6 +10,31 @@ import (
 	"manyoagent/domain"
 )
 
+// defaultMaxAgentDepth is the fallback nesting limit used when an agent's
+// maxDepth is not configured (<= 0). It bounds A↔B style mutual agent calls
+// before they can recurse indefinitely.
+const defaultMaxAgentDepth = 3
+
+// agentDepthKey is the context key carrying the current sub-agent nesting
+// depth. Depth 0 means the root agent, which does not run through Execute.
+type agentDepthKey struct{}
+
+// depthFromContext returns the sub-agent depth stored in ctx, or 0 when the
+// context was not annotated (root agent level).
+func depthFromContext(ctx context.Context) int {
+	if depth, ok := ctx.Value(agentDepthKey{}).(int); ok {
+		return depth
+	}
+	return 0
+}
+
+// contextWithDepth returns a child context annotated with the given depth.
+// Because context values are immutable, each Execute call passes a new context
+// down to its own LLM and tool calls; the depth naturally unwinds on return.
+func contextWithDepth(ctx context.Context, depth int) context.Context {
+	return context.WithValue(ctx, agentDepthKey{}, depth)
+}
+
 func (a *Agent) Name() string {
 	return a.name
 }
@@ -38,6 +63,19 @@ func (a *Agent) Execute(ctx context.Context, args string) (string, error) {
 	if err != nil {
 		return "", err
 	}
+
+	// Depth guard: reject the call before any LLM work when this agent is
+	// invoked beyond the configured nesting limit. The error bubbles back to
+	// the calling agent as a tool result, so the model can finish the task
+	// itself instead of recursing further.
+	maxDepth := a.maxDepth
+	if maxDepth <= 0 {
+		maxDepth = defaultMaxAgentDepth
+	}
+	if depthFromContext(ctx) >= maxDepth {
+		return "", fmt.Errorf("agent %q 递归深度超限(最大 %d 层)", a.name, maxDepth)
+	}
+	ctx = contextWithDepth(ctx, depthFromContext(ctx)+1)
 
 	messages := append(a.memory.All(), domain.Message{
 		Role:    "user",

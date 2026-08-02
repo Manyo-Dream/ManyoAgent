@@ -23,6 +23,7 @@ type Agent struct {
 	memory      *domain.Memory
 	prompts     *prompt.Prompts
 	maxSubTurns int
+	maxDepth    int
 }
 
 func New(name, description string,
@@ -101,6 +102,12 @@ func (a *Agent) AddTool(t tool.Tool) {
 
 func (a *Agent) SetMaxSubAgentTurns(n int) {
 	a.maxSubTurns = n
+}
+
+// SetMaxAgentDepth sets the maximum number of sub-agent nesting layers.
+// A value <= 0 keeps the default (see defaultMaxAgentDepth in as_tool.go).
+func (a *Agent) SetMaxAgentDepth(n int) {
+	a.maxDepth = n
 }
 
 func (a *Agent) LLM() client.LLMClient {

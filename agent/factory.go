@@ -44,6 +44,7 @@ func (f *AgentFactory) Build() (map[string]*Agent, error) {
 		a.InitMemory(defaultBasePromptKey, aCfg.DomainKey)
 		a.BindTools(tm)
 		a.SetMaxSubAgentTurns(f.cfg.React.MaxSubAgentTurns)
+		a.SetMaxAgentDepth(f.cfg.React.MaxAgentDepth)
 
 		agents[aCfg.Name] = a
 	}
