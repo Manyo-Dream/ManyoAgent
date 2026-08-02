@@ -1,0 +1,40 @@
+Database:
+  DSN: postgres://manyoagent:manyoagent@localhost:5432/manyoagent?sslmode=disable
+
+React:
+  MaxIterations: 30
+  MaxSubAgentTurns: 30
+  MaxAgentDepth: 3
+
+Agents:
+  - Name: coder
+    Description: "编写代码、读取文件、执行shell命令、将文档向量化存入数据库或者召回数据"
+    DomainKey: coder
+    Tools: [shell, read_file, write_file]
+
+  - Name: rag
+    Description: "使用RAG工具进行数据嵌入到数据库，或者从数据库中获取相关数据"
+    DomainKey: rag
+    Tools: [rag_embedding, rag_retrieve]
+
+  - Name: planner
+    Description: "规划复杂任务并将任务分派给工具、Agent来完成，涉及到私有数据需要调用RAG工具完成任务"
+    DomainKey: planner
+    Tools: [get_location, get_weather, coder, rag]
+
+Client:
+  BaseURL: https://api.deepseek.com/v1
+  APIKey:
+  Model: deepseek-v4-flash
+  Temperature: 0.9
+  MaxResponseToken: 5000
+
+RAG:
+  BaseURL: https://api.siliconflow.cn/v1
+  APIKey:
+  EmbeddingModel: Qwen/Qwen3-Embedding-0.6B
+  RerankerModel: Qwen/Qwen3-Reranker-0.6B
+  ChunkSize: 500
+  ChunkOverlap: 50
+  DBTop_k: 10
+  RerenkerTop_k: 5
